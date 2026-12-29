@@ -27,6 +27,7 @@ k_d = 1
   [NavierStokes]
     [Flow]
       [flow]
+        block = 0
         compressibility = 'weakly-compressible'
 
         density = 'rho_mixture'
@@ -37,14 +38,14 @@ k_d = 1
         initial_pressure = 0
 
         # Boundary conditions
-        inlet_boundaries = 'left'
+        inlet_boundaries = 'fuel_bottom'
         momentum_inlet_types = 'fixed-velocity'
-        momentum_inlet_functors = '${U} 0'
+        momentum_inlet_functors = '0 ${U}'
 
-        wall_boundaries = 'left bottom'
+        wall_boundaries = 'left fuel_interface'
         momentum_wall_types = 'noslip noslip'
 
-        outlet_boundaries = 'right'
+        outlet_boundaries = 'fuel_top'
         momentum_outlet_types = 'fixed-pressure'
         pressure_functors = '0'
 
@@ -61,6 +62,8 @@ k_d = 1
     []
     [TwoPhaseMixture]
       [mixture]
+        block = 0
+
         phase_1_fraction_name = 'phase_1'
         phase_2_fraction_name = 'phase_2'
 
