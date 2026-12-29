@@ -64,4 +64,11 @@
     input = mod_bottom_boundary
     boundary_names = 'top bottom'
   []
+  [fuel_interface]
+    type = SideSetsBetweenSubdomainsGenerator
+    input = delete_boundaries
+    primary_block = 0
+    paired_block = 1
+    new_boundary = 'fuel_interface'
+  []
 []
