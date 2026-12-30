@@ -228,10 +228,10 @@ velocity_interp_method = 'rc'
     function = '0'
   []
   [inlet_phase_2]
-    type = FVDirichletBC
+    type = FVFunctionDirichletBC
     boundary = 'fuel_bottom'
+    function = '${inlet_phase_2} + 0.1 * sin(2 * pi * t * 0.8)'
     variable = phase_2
-    value = ${inlet_phase_2}
   []
 []
 
@@ -333,12 +333,8 @@ velocity_interp_method = 'rc'
   type = Transient
   solve_type = 'NEWTON'
   nl_rel_tol = 1e-10
-  end_time = 1.0
-  [TimeStepper]
-    type = IterationAdaptiveDT
-    dt = 0.05
-    growth_factor = 1.1
-  []
+  dt = 0.05
+  end_time = 10.0
 []
 
 [Preconditioning]
