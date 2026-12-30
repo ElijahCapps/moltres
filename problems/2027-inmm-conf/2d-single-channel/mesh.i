@@ -6,7 +6,7 @@
     xmax = 0.625
     ymin = 0
     ymax = 150
-    nx = 25
+    nx = 50
     ny = 150
     bias_x = 0.95
     bias_y = 1.05

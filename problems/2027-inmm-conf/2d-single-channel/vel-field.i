@@ -1,11 +1,11 @@
-mu = 1.0
-rho = 10.0
-mu_d = 0.1
-rho_d = 1.0
-l = 2
-U = 1
-dp = 0.01
-inlet_phase_2 = 0.1
+mu = 9.84e-3 # Pa s (from VTB MSRE properties at 911 K)
+rho = 2041.3 # kg m^-3 (from VTB MSRE properties at 911 K)
+mu_d = 4.18e-5 # Pa s (from engineering toolbox at 600 C)
+rho_d = 0.05348 # kg m^-3 (from engineering toolbox at 1160 F)
+l = 1.25 # Channel width from eigenvalue tutorial
+U = 18.085 # Inlet velocity from eigenvalue tutorial
+dp = 0.001825 # Bubble diameter from Orea et al. 2025
+inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
 advected_interp_method = 'average'
 velocity_interp_method = 'rc'
 
@@ -224,7 +224,7 @@ velocity_interp_method = 'rc'
   [inlet_phase_2]
     type = FVFunctionDirichletBC
     boundary = 'fuel_bottom'
-    function = '${inlet_phase_2} + 0.1 * sin(2 * pi * (x + t) * 0.8)'
+    function = '${inlet_phase_2} * (1 + 0.5 * sin(2 * pi * t))'
     variable = phase_2
   []
 []
@@ -327,7 +327,7 @@ velocity_interp_method = 'rc'
   type = Transient
   solve_type = 'NEWTON'
   nl_rel_tol = 1e-10
-  dt = 0.05
+  dt = 0.01
   end_time = 10.0
 []
 
