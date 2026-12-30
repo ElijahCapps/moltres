@@ -2,9 +2,9 @@ mu = 9.84e-3 # Pa s (from VTB MSRE properties at 911 K)
 rho = 2041.3 # kg m^-3 (from VTB MSRE properties at 911 K)
 mu_d = 4.18e-5 # Pa s (from engineering toolbox at 600 C)
 rho_d = 0.05348 # kg m^-3 (from engineering toolbox at 1160 F)
-l = 1.25 # Channel width from eigenvalue tutorial
-U = 18.085 # Inlet velocity from eigenvalue tutorial
-dp = 0.001825 # Bubble diameter from Orea et al. 2025
+l = 0.00125 # m (channel width from eigenvalue tutorial)
+U = .18085 # m s^-1 (inlet velocity from eigenvalue tutorial)
+dp = 0.001825 # m (bubble diameter from Orea et al. 2025)
 inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
 advected_interp_method = 'average'
 velocity_interp_method = 'rc'
@@ -224,7 +224,7 @@ velocity_interp_method = 'rc'
   [inlet_phase_2]
     type = FVFunctionDirichletBC
     boundary = 'fuel_bottom'
-    function = '${inlet_phase_2} * (1 + 0.5 * sin(2 * pi * t))'
+    function = '${inlet_phase_2}'
     variable = phase_2
   []
 []
@@ -325,8 +325,14 @@ velocity_interp_method = 'rc'
 
 [Executioner]
   type = Transient
+
   solve_type = 'NEWTON'
-  nl_rel_tol = 1e-10
+  petsc_options = '-snes_converged_reason -ksp_converged_reason -snes_linsearch_monitor'
+  petsc_options_iname = '-pc_type -sub_pc_type -ksp_gmres_restart -pc_asm_overlap -sub_pc_factor_shift_type'
+  petsc_options_value = 'asm      lu           200                1               NONZERO'
+  line_search = 'none'
+
+  nl_rel_tol = 1e-6
   dt = 0.01
   end_time = 10.0
 []

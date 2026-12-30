@@ -3,9 +3,9 @@
     type = GeneratedMeshGenerator
     dim = 2
     xmin = 0
-    xmax = 0.625
+    xmax = 0.00625
     ymin = 0
-    ymax = 150
+    ymax = 1.50
     nx = 50
     ny = 150
     bias_x = 0.95
