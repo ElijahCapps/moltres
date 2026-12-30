@@ -325,6 +325,7 @@ velocity_interp_method = 'rc'
 
 [Executioner]
   type = Transient
+  scheme = bdf2
 
   solve_type = 'NEWTON'
   petsc_options = '-snes_converged_reason -ksp_converged_reason -snes_linsearch_monitor'
@@ -334,7 +335,7 @@ velocity_interp_method = 'rc'
 
   nl_rel_tol = 1e-6
   dt = 0.01
-  end_time = 10.0
+  end_time = 5.0
 []
 
 [Preconditioning]

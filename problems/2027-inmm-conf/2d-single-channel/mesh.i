@@ -6,9 +6,9 @@
     xmax = 0.00625
     ymin = 0
     ymax = 1.50
-    nx = 50
-    ny = 150
-    bias_x = 0.95
+    nx = 20
+    ny = 60
+    bias_x = 0.7
     bias_y = 1.05
   []
   [fuel_top_boundary]
