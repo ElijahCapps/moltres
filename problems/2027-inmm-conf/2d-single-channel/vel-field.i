@@ -163,12 +163,6 @@ velocity_interp_method = 'rc'
     velocity_interp_method = ${velocity_interp_method}
     advected_interp_method = 'upwind'
   []
-  [phase_2_src]
-    type = NSFVMixturePhaseInterface
-    variable = phase_2
-    phase_coupled = phase_1
-    alpha = 0.1
-  []
 []
 
 [FVBCs]
@@ -230,7 +224,7 @@ velocity_interp_method = 'rc'
   [inlet_phase_2]
     type = FVFunctionDirichletBC
     boundary = 'fuel_bottom'
-    function = '${inlet_phase_2} + 0.1 * sin(2 * pi * t * 0.8)'
+    function = '${inlet_phase_2} + 0.1 * sin(2 * pi * (x + t) * 0.8)'
     variable = phase_2
   []
 []
