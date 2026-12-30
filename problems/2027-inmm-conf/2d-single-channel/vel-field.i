@@ -9,11 +9,20 @@ inlet_phase_2 = 0.1
 advected_interp_method = 'average'
 velocity_interp_method = 'rc'
 
-# TODO remove need for those
-cp = 1
-k = 1
-cp_d = 1
-k_d = 1
+[GlobalParams]
+  rhie_chow_user_object = 'rc'
+  density_interp_method = 'average'
+  mu_interp_method = 'average'
+[]
+
+[UserObjects]
+  [rc]
+    type = INSFVRhieChowInterpolator
+    u = vel_x
+    v = vel_y
+    pressure = pressure
+  []
+[]
 
 [Mesh]
   coord_type = RZ
@@ -23,93 +32,313 @@ k_d = 1
   []
 []
 
-[Physics]
-  [NavierStokes]
-    [Flow]
-      [flow]
-        block = 0
-        compressibility = 'weakly-compressible'
+[Variables]
+  [vel_x]
+    type = INSFVVelocityVariable
+    initial_condition = 0
+  []
+  [vel_y]
+    type = INSFVVelocityVariable
+    initial_condition = 0
+  []
+  [pressure]
+    type = INSFVPressureVariable
+  []
+  [phase_2]
+    type = INSFVScalarFieldVariable
+  []
+[]
 
-        density = 'rho_mixture'
-        dynamic_viscosity = 'mu_mixture'
+[FVKernels]
+  [mass]
+    type = INSFVMassAdvection
+    variable = pressure
+    advected_interp_method = ${advected_interp_method}
+    velocity_interp_method = ${velocity_interp_method}
+    rho = 'rho_mixture'
+  []
 
-        # Initial conditions
-        initial_velocity = '0 0 0'
-        initial_pressure = 0
+  [u_time]
+    type = INSFVMomentumTimeDerivative
+    variable = vel_x
+    rho = 'rho_mixture'
+    momentum_component = 'x'
+  []
+  [u_advection]
+    type = INSFVMomentumAdvection
+    variable = vel_x
+    advected_interp_method = ${advected_interp_method}
+    velocity_interp_method = ${velocity_interp_method}
+    rho = 'rho_mixture'
+    momentum_component = 'x'
+  []
+  [u_drift]
+    type = WCNSFV2PMomentumDriftFlux
+    variable = vel_x
+    rho_d = ${rho_d}
+    fd = 'phase_2'
+    u_slip = 'vel_slip_x'
+    v_slip = 'vel_slip_y'
+    momentum_component = 'x'
+  []
+  [u_viscosity]
+    type = INSFVMomentumDiffusion
+    variable = vel_x
+    mu = 'mu_mixture'
+    limit_interpolation = true
+    momentum_component = 'x'
+  []
+  [u_pressure]
+    type = INSFVMomentumPressure
+    variable = vel_x
+    momentum_component = 'x'
+    pressure = pressure
+  []
+  [u_friction]
+    type = PINSFVMomentumFriction
+    Darcy_name = Darcy_coefficient_vec
+    is_porous_medium = false
+    momentum_component = x
+    mu = mu_mixture
+    rho = rho_mixture
+    variable = vel_x
+  []
 
-        # Boundary conditions
-        inlet_boundaries = 'fuel_bottom'
-        momentum_inlet_types = 'fixed-velocity'
-        momentum_inlet_functors = '0 ${U}'
+  [v_time]
+    type = INSFVMomentumTimeDerivative
+    variable = vel_y
+    rho = 'rho_mixture'
+    momentum_component = 'y'
+  []
+  [v_advection]
+    type = INSFVMomentumAdvection
+    variable = vel_y
+    advected_interp_method = ${advected_interp_method}
+    velocity_interp_method = ${velocity_interp_method}
+    rho = 'rho_mixture'
+    momentum_component = 'y'
+  []
+  [v_drift]
+    type = WCNSFV2PMomentumDriftFlux
+    variable = vel_y
+    rho_d = ${rho_d}
+    fd = 'phase_2'
+    u_slip = 'vel_slip_x'
+    v_slip = 'vel_slip_y'
+    momentum_component = 'y'
+  []
+  [v_viscosity]
+    type = INSFVMomentumDiffusion
+    variable = vel_y
+    mu = 'mu_mixture'
+    limit_interpolation = true
+    momentum_component = 'y'
+  []
+  [v_pressure]
+    type = INSFVMomentumPressure
+    variable = vel_y
+    momentum_component = 'y'
+    pressure = pressure
+  []
+  [v_friction]
+    type = PINSFVMomentumFriction
+    Darcy_name = Darcy_coefficient_vec
+    is_porous_medium = false
+    momentum_component = y
+    mu = mu_mixture
+    rho = rho_mixture
+    variable = vel_y
+  []
 
-        wall_boundaries = 'left fuel_interface'
-        momentum_wall_types = 'noslip noslip'
+  [phase_2_time]
+    type = FVFunctorTimeKernel
+    variable = phase_2
+    functor = phase_2
+  []
+  [phase_2_advection]
+    type = INSFVScalarFieldAdvection
+    variable = phase_2
+    u_slip = 'vel_slip_x'
+    v_slip = 'vel_slip_y'
+    velocity_interp_method = ${velocity_interp_method}
+    advected_interp_method = 'upwind'
+  []
+  [phase_2_src]
+    type = NSFVMixturePhaseInterface
+    variable = phase_2
+    phase_coupled = phase_1
+    alpha = 0.1
+  []
+[]
 
-        outlet_boundaries = 'fuel_top'
-        momentum_outlet_types = 'fixed-pressure'
-        pressure_functors = '0'
+[FVBCs]
+  [inlet-u]
+    type = INSFVInletVelocityBC
+    boundary = 'fuel_bottom'
+    variable = vel_x
+    functor = '0'
+  []
+  [inlet-v]
+    type = INSFVInletVelocityBC
+    boundary = 'fuel_bottom'
+    variable = vel_y
+    functor = '${U}'
+  []
+  [center-u]
+    type = INSFVSymmetryVelocityBC
+    boundary = 'left'
+    momentum_component = 'x'
+    mu = 'mu_mixture'
+    rhie_chow_user_object = ${velocity_interp_method}
+    u = vel_x
+    v = vel_y
+    variable = vel_x
+  []
+  [center-v]
+    type = INSFVSymmetryVelocityBC
+    boundary = 'left'
+    momentum_component = 'y'
+    mu = 'mu_mixture'
+    rhie_chow_user_object = ${velocity_interp_method}
+    u = vel_x
+    v = vel_y
+    variable = vel_y
+  []
+  [center-p]
+    type = INSFVSymmetryPressureBC
+    boundary = 'left'
+    variable = pressure
+  []
+  [walls-u]
+    type = INSFVNoSlipWallBC
+    boundary = 'right'
+    variable = vel_x
+    function = 0
+  []
+  [walls-v]
+    type = INSFVNoSlipWallBC
+    boundary = 'right'
+    variable = vel_y
+    function = 0
+  []
+  [outlet_p]
+    type = INSFVOutletPressureBC
+    boundary = 'fuel_top'
+    variable = pressure
+    function = '0'
+  []
+  [inlet_phase_2]
+    type = FVDirichletBC
+    boundary = 'fuel_bottom'
+    variable = phase_2
+    value = ${inlet_phase_2}
+  []
+[]
 
-        # Friction is done in drift flux term
-        friction_types = "Darcy"
-        friction_coeffs = "Darcy_coefficient_vec"
-        standard_friction_formulation = true
+[AuxVariables]
+  [drag_coefficient]
+    type = MooseVariableFVReal
+  []
+  [rho_mixture_var]
+    type = MooseVariableFVReal
+  []
+  [mu_mixture_var]
+    type = MooseVariableFVReal
+  []
+  [vel_slip_x_var]
+    type = MooseVariableFVReal
+  []
+  [vel_slip_y_var]
+    type = MooseVariableFVReal
+  []
+[]
 
-        mass_advection_interpolation = '${advected_interp_method}'
-        momentum_advection_interpolation = '${advected_interp_method}'
-        velocity_interpolation = '${velocity_interp_method}'
-        mu_interp_method = 'average'
-      []
-    []
-    [TwoPhaseMixture]
-      [mixture]
-        block = 0
+[AuxKernels]
+  [populate_cd]
+    type = FunctorAux
+    variable = drag_coefficient
+    functor = 'Darcy_coefficient'
+  []
+  [populate_rho_mixture_var]
+    type = FunctorAux
+    variable = rho_mixture_var
+    functor = 'rho_mixture'
+  []
+  [populate_mu_mixture_var]
+    type = FunctorAux
+    variable = mu_mixture_var
+    functor = 'mu_mixture'
+  []
+  [populate_vx_slip_var]
+    type = FunctorAux
+    variable = vel_slip_x_var
+    functor = 'vel_slip_x'
+  []
+  [populate_vy_slip_var]
+    type = FunctorAux
+    variable = vel_slip_y_var
+    functor = 'vel_slip_y'
+  []
+[]
 
-        phase_1_fraction_name = 'phase_1'
-        phase_2_fraction_name = 'phase_2'
-
-        # Phase transport equation
-        add_phase_transport_equation = true
-        alpha_exchange = 0.1
-        phase_advection_interpolation = 'upwind'
-
-        # see flow for inlet boundaries
-        phase_fraction_inlet_type = 'fixed-value'
-        phase_fraction_inlet_functors = '${inlet_phase_2}'
-
-        # Needed for some reason
-        ghost_layers = 5
-
-        # Drift flux parameters
-        add_drift_flux_momentum_terms = true
-        density_interp_method = 'average'
-        # This has to be consistent with the friction model
-        slip_linear_friction_name = 'Darcy_coefficient'
-
-        # Base phase material properties
-        phase_1_density_name = ${rho}
-        phase_1_viscosity_name = ${mu}
-        phase_1_specific_heat_name = ${cp}
-        phase_1_thermal_conductivity_name = ${k}
-
-        # Not used because the 'slip_linear_friction_name' is set
-        use_dispersed_phase_drag_model = true
-        particle_diameter = ${dp}
-
-        # Other phase material properties
-        phase_2_density_name = ${rho_d}
-        phase_2_viscosity_name = ${mu_d}
-        phase_2_specific_heat_name = ${cp_d}
-        phase_2_thermal_conductivity_name = ${k_d}
-        output_all_properties = true
-      []
-    []
+[FunctorMaterials]
+  [populate_u_slip]
+    type = WCNSFV2PSlipVelocityFunctorMaterial
+    slip_velocity_name = 'vel_slip_x'
+    momentum_component = 'x'
+    u = 'vel_x'
+    v = 'vel_y'
+    rho = ${rho}
+    mu = 'mu_mixture'
+    rho_d = ${rho_d}
+    particle_diameter = ${dp}
+    linear_coef_name = 'Darcy_coefficient'
+  []
+  [populate_v_slip]
+    type = WCNSFV2PSlipVelocityFunctorMaterial
+    slip_velocity_name = 'vel_slip_y'
+    momentum_component = 'y'
+    u = 'vel_x'
+    v = 'vel_y'
+    rho = ${rho}
+    mu = 'mu_mixture'
+    rho_d = ${rho_d}
+    particle_diameter = ${dp}
+    linear_coef_name = 'Darcy_coefficient'
+  []
+  [compute_phase_1]
+    type = ADParsedFunctorMaterial
+    property_name = phase_1
+    functor_names = 'phase_2'
+    expression = '1 - phase_2'
+  []
+  [CD]
+    type = NSFVDispersePhaseDragFunctorMaterial
+    rho = 'rho_mixture'
+    mu = mu_mixture
+    u = 'vel_x'
+    v = 'vel_y'
+    particle_diameter = ${dp}
+  []
+  [mixing_material]
+    type = NSFVMixtureFunctorMaterial
+    phase_2_names = '${rho} ${mu}'
+    phase_1_names = '${rho_d} ${mu_d}'
+    prop_names = 'rho_mixture mu_mixture'
+    phase_1_fraction = 'phase_2'
   []
 []
 
 [Executioner]
-  type = Steady
+  type = Transient
   solve_type = 'NEWTON'
   nl_rel_tol = 1e-10
+  end_time = 1.0
+  [TimeStepper]
+    type = IterationAdaptiveDT
+    dt = 0.05
+    growth_factor = 1.1
+  []
 []
 
 [Preconditioning]
@@ -122,15 +351,9 @@ k_d = 1
 []
 
 [Outputs]
-  print_linear_residuals = true
-  print_nonlinear_residuals = true
-  dofmap = true
   [out]
     type = Exodus
-    hide = 'Re lin cum_lin dp'
-  []
-  [perf]
-    type = PerfGraphOutput
+    execute_on = 'TIMESTEP_END'
   []
 []
 
@@ -139,18 +362,24 @@ k_d = 1
     type = ParsedPostprocessor
     expression = '${rho} * ${l} * ${U}'
   []
-  [lin]
-    type = NumLinearIterations
+  [rho_outlet]
+    type = SideAverageValue
+    boundary = 'right'
+    variable = 'rho_mixture_var'
   []
-  [cum_lin]
-    type = CumulativeValuePostprocessor
-    postprocessor = lin
+  [vslip_x]
+    type = SideExtremeValue
+    boundary = 'left'
+    variable = 'vel_slip_x_var'
   []
-  [dp]
-    type = PressureDrop
-    pressure = 'pressure'
-    upstream_boundary = 'left'
-    downstream_boundary = 'right'
-    boundary = 'left right'
+  [vslip_y]
+    type = SideExtremeValue
+    boundary = 'left'
+    variable = 'vel_slip_y_var'
+  []
+  [vslip_value]
+    type = ParsedPostprocessor
+    expression = 'sqrt(vslip_x*vslip_x + vslip_y*vslip_y)*vslip_x/abs(vslip_x)'
+    pp_names = 'vslip_x vslip_y'
   []
 []
