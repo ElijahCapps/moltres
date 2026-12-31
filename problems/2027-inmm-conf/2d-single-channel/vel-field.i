@@ -100,6 +100,7 @@ velocity_interp_method = 'rc'
     momentum_component = 'x'
     rhie_chow_user_object = 'rc'
     variable = vel_x
+    rho = rho_mixture
   []
   [u_friction]
     type = PINSFVMomentumFriction
@@ -153,6 +154,7 @@ velocity_interp_method = 'rc'
     momentum_component = 'y'
     rhie_chow_user_object = 'rc'
     variable = vel_y
+    rho = rho_mixture
   []
   [v_friction]
     type = PINSFVMomentumFriction
