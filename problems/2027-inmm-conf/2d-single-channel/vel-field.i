@@ -8,6 +8,7 @@ dp = 0.001825 # m (bubble diameter from Orea et al. 2025)
 inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
 advected_interp_method = 'average'
 velocity_interp_method = 'rc'
+freq = 1
 
 [GlobalParams]
   rhie_chow_user_object = 'rc'
@@ -240,7 +241,7 @@ velocity_interp_method = 'rc'
   [inlet_phase_2]
     type = FVFunctionDirichletBC
     boundary = 'fuel_bottom'
-    function = '${inlet_phase_2}'
+    function = '0.5*${inlet_phase_2}*(1+sin(2*pi*t*${freq}))'
     variable = phase_2
   []
 []
