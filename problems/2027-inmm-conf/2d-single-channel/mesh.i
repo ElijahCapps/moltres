@@ -6,10 +6,10 @@
     xmax = 0.00625
     ymin = 0
     ymax = 1.50
-    nx = 20
-    ny = 80
+    nx = 30
+    ny = 300
     bias_x = 0.95
-    bias_y = 1.05
+    bias_y = 1
   []
   [fuel_top_boundary]
     type = SideSetsAroundSubdomainGenerator
