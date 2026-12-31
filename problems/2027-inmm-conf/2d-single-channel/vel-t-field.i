@@ -11,6 +11,7 @@ inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
 k = 1.1 # W m^-1 K^-1 (from VTB MSRE properties)
 Q = 1.4e7 # W m^-3 (from Robertson 1965)
 cp = 2009.66 # J kg^-1 K^-1 (from VTB MSRE properties)
+t_inlet = 911 # K (from Fry et al. 1968)
 
 # Other parameters
 l = 0.0125 # m (channel width from eigenvalue tutorial)
@@ -59,7 +60,7 @@ freq = 1
   []
   [temperature]
     type = INSFVEnergyVariable
-    initial_condition = 0
+    initial_condition = ${t_inlet}
   []
 []
 
