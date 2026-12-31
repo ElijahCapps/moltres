@@ -51,6 +51,11 @@ freq = 1
 []
 
 [FVKernels]
+  [mass_time]
+    type = WCNSFVMassTimeDerivative
+    drho_dt = drho_dt
+    variable = pressure
+  []
   [mass]
     type = INSFVMassAdvection
     variable = pressure
@@ -60,7 +65,9 @@ freq = 1
   []
 
   [u_time]
-    type = INSFVMomentumTimeDerivative
+    type = WCNSFVMomentumTimeDerivative
+    drho_dt = drho_dt
+    rhie_chow_user_object = 'rc'
     variable = vel_x
     rho = 'rho_mixture'
     momentum_component = 'x'
@@ -112,9 +119,18 @@ freq = 1
     rho = rho_mixture
     variable = vel_x
   []
+  [u_radial]
+    type = INSFVMomentumViscousSourceRZ
+    momentum_component = 'x'
+    mu = mu_mixture
+    rhie_chow_user_object = 'rc'
+    variable = vel_x
+  []
 
   [v_time]
-    type = INSFVMomentumTimeDerivative
+    type = WCNSFVMomentumTimeDerivative
+    drho_dt = drho_dt
+    rhie_chow_user_object = 'rc'
     variable = vel_y
     rho = 'rho_mixture'
     momentum_component = 'y'
@@ -293,6 +309,17 @@ freq = 1
 []
 
 [FunctorMaterials]
+  [dphase_2_dt]
+    type = ADGenericFunctorTimeDerivativeMaterial
+    prop_names = 'dphase_2_dt'
+    prop_values = 'phase_2'
+  []
+  [drho_dt]
+    type = ADParsedFunctorMaterial
+    property_name = drho_dt
+    functor_names = 'dphase_2_dt'
+    expression = '(${rho_d} - ${rho}) * dphase_2_dt'
+  []
   [populate_u_slip]
     type = WCNSFV2PSlipVelocityFunctorMaterial
     slip_velocity_name = 'vel_slip_x'
@@ -304,6 +331,7 @@ freq = 1
     rho_d = ${rho_d}
     particle_diameter = ${dp}
     linear_coef_name = 'Darcy_coefficient'
+    gravity = '0 -9.81 0'
   []
   [populate_v_slip]
     type = WCNSFV2PSlipVelocityFunctorMaterial
@@ -316,6 +344,7 @@ freq = 1
     rho_d = ${rho_d}
     particle_diameter = ${dp}
     linear_coef_name = 'Darcy_coefficient'
+    gravity = '0 -9.81 0'
   []
   [compute_phase_1]
     type = ADParsedFunctorMaterial
