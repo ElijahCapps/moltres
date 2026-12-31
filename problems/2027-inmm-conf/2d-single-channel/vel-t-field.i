@@ -1,17 +1,23 @@
+# Fluid transport properties
 mu = 9.84e-3 # Pa s (from VTB MSRE properties at 911 K)
 rho = 2041.3 # kg m^-3 (from VTB MSRE properties at 911 K)
 mu_d = 4.18e-5 # Pa s (from engineering toolbox at 600 C)
 rho_d = 0.05348 # kg m^-3 (from engineering toolbox at 1160 F)
-l = 0.0125 # m (channel width from eigenvalue tutorial)
 U = .18085 # m s^-1 (inlet velocity from eigenvalue tutorial)
 dp = 0.001825 # m (bubble diameter from Orea et al. 2025)
 inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
-advected_interp_method = 'average'
-velocity_interp_method = 'rc'
-freq = 1
+
+# Fluid thermal properties
 k = 1.1 # W m^-1 K^-1 (from VTB MSRE properties)
 Q = 1.4e7 # W m^-3 (from Robertson 1965)
 cp = 2009.66 # J kg^-1 K^-1 (from VTB MSRE properties)
+
+# Other parameters
+l = 0.0125 # m (channel width from eigenvalue tutorial)
+
+advected_interp_method = 'average'
+velocity_interp_method = 'rc'
+freq = 1
 
 [GlobalParams]
   rhie_chow_user_object = 'rc'
