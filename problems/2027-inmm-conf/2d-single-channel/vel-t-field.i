@@ -9,8 +9,9 @@ inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
 advected_interp_method = 'average'
 velocity_interp_method = 'rc'
 freq = 1
-k = 1
-Q = 1
+k = 1.1 # W m^-1 K^-1 (from VTB MSRE properties)
+Q = 1.4e7 # W m^-3 (from Robertson 1965)
+cp = 2009.66 # J kg^-1 K^-1 (from VTB MSRE properties)
 
 [GlobalParams]
   rhie_chow_user_object = 'rc'
@@ -405,7 +406,7 @@ Q = 1
   [cp]
     type = ADGenericFunctorMaterial
     prop_names = 'cp'
-    prop_values = 1
+    prop_values = ${cp}
   []
   [h]
     type = INSFVEnthalpyFunctorMaterial
