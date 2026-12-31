@@ -300,7 +300,7 @@ freq = 1
   [inlet-t]
     type = FVFunctionDirichletBC
     boundary = 'fuel_bottom'
-    function = 1
+    function = '${t_inlet}'
     variable = temperature
   []
 []
