@@ -2,7 +2,7 @@ mu = 9.84e-3 # Pa s (from VTB MSRE properties at 911 K)
 rho = 2041.3 # kg m^-3 (from VTB MSRE properties at 911 K)
 mu_d = 4.18e-5 # Pa s (from engineering toolbox at 600 C)
 rho_d = 0.05348 # kg m^-3 (from engineering toolbox at 1160 F)
-l = 0.00125 # m (channel width from eigenvalue tutorial)
+l = 0.0125 # m (channel width from eigenvalue tutorial)
 U = .18085 # m s^-1 (inlet velocity from eigenvalue tutorial)
 dp = 0.001825 # m (bubble diameter from Orea et al. 2025)
 inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
@@ -94,6 +94,13 @@ velocity_interp_method = 'rc'
     momentum_component = 'x'
     pressure = pressure
   []
+  [u_gravity]
+    type = INSFVMomentumGravity
+    gravity = '0 -9.81 0'
+    momentum_component = 'x'
+    rhie_chow_user_object = 'rc'
+    variable = vel_x
+  []
   [u_friction]
     type = PINSFVMomentumFriction
     Darcy_name = Darcy_coefficient_vec
@@ -139,6 +146,13 @@ velocity_interp_method = 'rc'
     variable = vel_y
     momentum_component = 'y'
     pressure = pressure
+  []
+  [v_gravity]
+    type = INSFVMomentumGravity
+    gravity = '0 -9.81 0'
+    momentum_component = 'y'
+    rhie_chow_user_object = 'rc'
+    variable = vel_y
   []
   [v_friction]
     type = PINSFVMomentumFriction
@@ -361,7 +375,7 @@ velocity_interp_method = 'rc'
   []
   [rho_outlet]
     type = SideAverageValue
-    boundary = 'right'
+    boundary = 'fuel_top'
     variable = 'rho_mixture_var'
   []
   [vslip_x]

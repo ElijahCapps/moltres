@@ -7,8 +7,8 @@
     ymin = 0
     ymax = 1.50
     nx = 20
-    ny = 60
-    bias_x = 0.7
+    ny = 80
+    bias_x = 0.95
     bias_y = 1.05
   []
   [fuel_top_boundary]
