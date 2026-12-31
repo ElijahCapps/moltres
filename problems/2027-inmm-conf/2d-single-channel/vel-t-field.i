@@ -9,6 +9,8 @@ inlet_phase_2 = 3.4e-4 # Robinson et al. 1969
 advected_interp_method = 'average'
 velocity_interp_method = 'rc'
 freq = 1
+k = 1
+Q = 1
 
 [GlobalParams]
   rhie_chow_user_object = 'rc'
@@ -47,6 +49,10 @@ freq = 1
   []
   [phase_2]
     type = INSFVScalarFieldVariable
+  []
+  [temperature]
+    type = INSFVEnergyVariable
+    initial_condition = 0
   []
 []
 
@@ -196,6 +202,29 @@ freq = 1
     velocity_interp_method = ${velocity_interp_method}
     advected_interp_method = 'upwind'
   []
+
+  [t_time]
+    type = WCNSFVEnergyTimeDerivative
+    drho_dt = 'drho_dt'
+    dh_dt = dh_dt
+    rho = rho_mixture
+    variable = temperature
+  []
+  [t_advection]
+    type = INSFVEnergyAdvection
+    rhie_chow_user_object = 'rc'
+    variable = temperature
+  []
+  [t_diffusion]
+    type = FVDiffusion
+    coeff = ${k}
+    variable = temperature
+  []
+  [t_source]
+    type = FVCoupledForce
+    v = ${Q}
+    variable = temperature
+  []
 []
 
 [FVBCs]
@@ -259,6 +288,12 @@ freq = 1
     boundary = 'fuel_bottom'
     function = '0.5*${inlet_phase_2}*(1+sin(2*pi*t*${freq}))'
     variable = phase_2
+  []
+  [inlet-t]
+    type = FVFunctionDirichletBC
+    boundary = 'fuel_bottom'
+    function = 1
+    variable = temperature
   []
 []
 
@@ -366,6 +401,16 @@ freq = 1
     phase_1_names = '${rho_d} ${mu_d}'
     prop_names = 'rho_mixture mu_mixture'
     phase_1_fraction = 'phase_2'
+  []
+  [cp]
+    type = ADGenericFunctorMaterial
+    prop_names = 'cp'
+    prop_values = 1
+  []
+  [h]
+    type = INSFVEnthalpyFunctorMaterial
+    rho = 'rho_mixture'
+    temperature = temperature
   []
 []
 
